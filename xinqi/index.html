@@ -7015,7 +7015,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .minimize-btn {
             position: absolute;
             top: 10px;
-            right: 15px;
+            right: 42px;
             width: 24px;
             height: 24px;
             cursor: pointer;
@@ -7023,6 +7023,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             transition: opacity 0.2s;
             z-index: 10;
             color: var(--text-secondary);
+        }
+
+        /* P55：悬浮播放器右上角加一个 ×，一点就关掉整个播放器（不挡住后面的内容） */
+        .player-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 13px;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s, color 0.2s;
+            z-index: 10;
+        }
+        .player-close-btn:hover {
+            opacity: 1;
+            color: var(--text-primary);
         }
         .minimize-btn:hover {
             opacity: 1;
@@ -12221,7 +12247,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 </div>
             </div>
 
-            <div class="app-ver" id="app-ver" title="构建版本 · 更新后这里会变">1.6.0-p54 · 12-13 14:33</div>
+            <div class="app-ver" id="app-ver" title="构建版本 · 更新后这里会变">1.6.0-p55 · 12-19 15:33</div>
 
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-secondary" id="cancel-settings">关闭</button>
@@ -12736,6 +12762,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                                 <span class="cs-slider-val" id="auto-send-value">5分钟</span>
                             </div>
                         </div>
+                    </div>
+
+                    <p class="cs-group-label" style="margin-top:4px;">TA 控歌</p>
+                    <div class="cs-card">
+                        <div class="cs-slider-row">
+                            <span class="cs-slider-label">自主切歌/暂停</span>
+                            <input type="range" min="0" max="50" step="5" value="20" class="font-size-slider" id="ta-music-chance-slider">
+                            <span class="cs-slider-val" id="ta-music-chance-value">20%</span>
+                        </div>
+                        <p class="cs-hint" style="margin:2px 0 0;">播放中每 45 秒判定一次；调到 0% 即关闭</p>
                     </div>
 
                     <p class="cs-group-label" style="margin-top:4px;">消息节奏</p>
@@ -13673,6 +13709,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div class="minimize-btn" id="minimize-btn" title="收起">
                 <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg>
             </div>
+            <button class="player-close-btn" id="player-close-btn" type="button" title="关闭播放器" aria-label="关闭播放器">×</button>
             <button id="upload-cover-btn" style="position: absolute; top: 12px; left: 15px; background: none; border: 1px dashed var(--border-color); color: var(--text-secondary); cursor: pointer; opacity: 0.7; z-index: 10; width: 24px; height: 24px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size:12px;" title="更换专辑封面">
                 <i class="fas fa-camera"></i>
             </button>
@@ -32261,7 +32298,7 @@ function setupTutorialListeners() {
     function clearCache() { Object.keys(cache).forEach(k => delete cache[k]); }
 
     window.MochiBodian = {
-        version: '1.0.0-p54',
+        version: '1.0.0-p55',
         parseLink: parseLink,
         fetchSong: fetchSong,
         fetchPlaylist: fetchPlaylist,
@@ -32704,6 +32741,8 @@ window.setReadReceiptStyle = function(style) {
 const _chatSettingsEl = document.getElementById('chat-settings');
 if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
     hideModal(DOMElements.settingsModal.modal);
+    /* P55：设置是 setupEventListeners 之后才从存储载入的，打开时再回填一次滑块 */
+    if (typeof updateTaMusicUI === 'function') updateTaMusicUI();
     
     const toggleSyncMap = {
         '#reply-toggle': { prop: 'replyEnabled', name: '引用回复' },
@@ -33567,6 +33606,30 @@ autoSendSlider.addEventListener('change', () => {
     manageAutoSendTimer(); 
     throttledSaveData();
 });
+
+/* P55：TA 自主控歌的概率（0~50%，默认 20%）。存在 settings.taMusicControlChance，
+   0 = 关闭。滑块上限锁死 50：用户要的是「偶尔插手」，不是「跟人抢遥控器」。 */
+const taMusicSlider = document.getElementById('ta-music-chance-slider');
+const taMusicValue = document.getElementById('ta-music-chance-value');
+function taMusicPct() {
+    const v = Number(settings.taMusicControlChance);
+    return isFinite(v) ? Math.max(0, Math.min(50, Math.round(v * 100))) : 20;
+}
+function updateTaMusicUI() {
+    const pct = taMusicPct();
+    if (taMusicSlider) taMusicSlider.value = pct;
+    if (taMusicValue) taMusicValue.textContent = pct + '%';
+}
+updateTaMusicUI();
+window.updateTaMusicUI = updateTaMusicUI;
+if (taMusicSlider) {
+    taMusicSlider.addEventListener('input', (e) => {
+        const pct = Math.max(0, Math.min(50, parseInt(e.target.value, 10) || 0));
+        settings.taMusicControlChance = pct / 100;
+        if (taMusicValue) taMusicValue.textContent = pct + '%';
+    });
+    taMusicSlider.addEventListener('change', throttledSaveData);
+}
 
             const resetBgBtn = document.getElementById('reset-default-bg');
             if (resetBgBtn) {
@@ -34701,6 +34764,49 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         if (lastObjUrl) { try { URL.revokeObjectURL(lastObjUrl); } catch (e) { } lastObjUrl = ''; }
     }
 
+    /* P55：TA 自主控歌。
+       · 每 45 秒掷一次骰子（页面可见、正在播歌时才掷）；
+       · 命中概率 = settings.taMusicControlChance（0~0.5，默认 0.2）；
+       · 命中后 50/50 选「暂停」或「切下一首」；
+       · 动作写一条系统消息并弹提示，免得歌自己变了不知道。 */
+    const TA_MUSIC_TICK_MS = 45000;
+    function taMusicChance() {
+        const v = Number(settings.taMusicControlChance);
+        if (!isFinite(v) || v < 0) return 0.2;
+        return Math.min(0.5, v);
+    }
+    function taMusicNote(text) {
+        try {
+            if (typeof addMessage === 'function') {
+                addMessage({ id: Date.now(), text: text, timestamp: new Date(), type: 'system' });
+            }
+        } catch (e) { }
+        if (typeof showNotification === 'function') showNotification(text, 'info', 2200);
+        return text;
+    }
+    function taMusicTick() {
+        if (!settings.musicPlayerEnabled) return null;
+        if (document.hidden) return null;
+        if (!isPlaying || audio.paused || songs.length === 0) return null;
+        if (Math.random() >= taMusicChance()) return null;
+        const name = settings.partnerName || 'TA';
+        if (Math.random() < 0.5 && songs.length > 1) {
+            /* 切歌：不受「单曲循环」限制——TA 想换一首就真的换一首 */
+            if (playMode === 'shuffle') currentIndex = Math.floor(Math.random() * songs.length);
+            else currentIndex = (currentIndex + 1) % songs.length;
+            loadSong(currentIndex);
+            if (isPlaying) safePlay();
+            const title = (songs[currentIndex] && songs[currentIndex].title) || '下一首';
+            return taMusicNote(name + ' 切了歌：《' + title + '》');
+        }
+        if (!isPlaying) return null;
+        audio.pause();
+        paintPlayIcon(false);
+        return taMusicNote(name + ' 按下了暂停');
+    }
+    window._taMusicTick = taMusicTick;
+    window._taMusicChance = taMusicChance;
+
     function fmtTime(sec) {
         sec = Math.max(0, Math.round(Number(sec) || 0));
         return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
@@ -34762,7 +34868,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
         if (song.url) {
             audio.src = song.url;
-        } else if (song.tmpUrl) {
+        } else if (song.tmpUrl && !(song.localKey && song.tmpUrl.indexOf('blob:') === 0)) {
             /* 刚解析过，直接用（直链有时效，别写进存储） */
             audio.src = song.tmpUrl;
             trialEnd = song.tmpEnd || 0;
@@ -35346,6 +35452,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         header.innerHTML = `
     <div class="pl-header-title">˙°ʚᕱ⑅ᕱɞ°˙</div>
     <div class="pl-header-actions">
+        <button class="pl-icon-btn" id="pl-invite-btn" title="邀请 TA 一起听"><i class="fas fa-heart"></i></button>
         <button class="pl-icon-btn" id="pl-manage-btn" title="歌单管理"><i class="fas fa-folder-open"></i></button>
         <button class="pl-icon-btn ${selectMode ? 'active' : ''}" id="pl-select-btn" title="${selectMode ? '退出批量删除' : '批量删除'}"><i class="fas fa-check-square"></i></button>
         <button class="pl-icon-btn ${isSearchVisible ? 'active' : ''}" id="pl-search-toggle" title="搜索"><i class="fas fa-search"></i></button>
@@ -35412,6 +35519,17 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
             e.stopPropagation();
             openAddModal();
             newSongTitle.focus();
+        });
+        header.querySelector('#pl-invite-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!songs.length) { showNotification('歌单是空的，先加一首歌吧', 'warning', 2400); return; }
+            const idx = Math.min(Math.max(0, currentIndex), songs.length - 1);
+            const s = songs[idx];
+            if (window.MochiInvite) {
+                window.MochiInvite.invite('music', { index: idx, title: s.title, sub: s.sub || '' });
+            } else {
+                showNotification('邀请模块没加载', 'warning', 2400);
+            }
         });
         header.querySelector('#pl-select-btn').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -35886,7 +36004,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     function setupDrag() {
         let isDragging = false, startX, startY, initialLeft, initialTop, hasMoved = false;
         const dragStart = (e) => {
-            if (e.target.closest('.btn') || e.target.closest('.progress-wrapper') || e.target.closest('.playlist-popup')) return;
+            if (e.target.closest('.btn') || e.target.closest('.progress-wrapper') || e.target.closest('.playlist-popup') || e.target.closest('.player-close-btn')) return;
             const event = e.type === 'touchstart' ? e.touches[0] : e;
             isDragging = true; hasMoved = false;
             startX = event.clientX; startY = event.clientY;
@@ -35948,6 +36066,18 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
         player.classList.add('collapsed');
         playlist.classList.remove('active');
     });
+    /* P55：右上角 × —— 关掉悬浮播放器（隐藏 + 暂停），和设置里的开关同一套状态 */
+    const _playerCloseBtn = document.getElementById('player-close-btn');
+    if (_playerCloseBtn) _playerCloseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        settings.musicPlayerEnabled = false;
+        throttledSaveData();
+        player.classList.remove('visible');
+        playlist.classList.remove('active');
+        audio.pause();
+        paintPlayIcon(false);
+        showNotification('音乐播放器已关闭', 'info');
+    });
 
     progressArea.addEventListener('click', (e) => {
         const width = progressArea.clientWidth;
@@ -35998,6 +36128,53 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
     if (settings.musicPlayerEnabled) {
         player.classList.add('visible');
     }
+
+    /* 设置是 setupEventListeners 之后才载入的，这里（loadData 之后）回填一次滑块 */
+    if (typeof window.updateTaMusicUI === 'function') window.updateTaMusicUI();
+
+    /* P55：TA 控歌的节拍器，整个页面只挂一次 */
+    if (!window._taMusicTimer) {
+        window._taMusicTimer = setInterval(taMusicTick, TA_MUSIC_TICK_MS);
+    }
+
+    /* P55：一起听歌的对外接口（邀请系统 accept 时用） */
+    window.MochiMusic = {
+        version: '1.0.0-p55',
+        acceptInvite: function (payload) {
+            if (!payload) return;
+            var i = Number(payload.index);
+            if (!songs[i] || (payload.title && songs[i].title !== payload.title)) {
+                i = songs.findIndex(function (s) {
+                    return s.title === payload.title && (!payload.sub || (s.sub || '') === payload.sub);
+                });
+            }
+            if (i < 0 || i >= songs.length) {
+                showNotification('这首歌已经不在歌单里了', 'warning', 2600);
+                return;
+            }
+            if (!settings.musicPlayerEnabled) {
+                settings.musicPlayerEnabled = true;
+                throttledSaveData();
+                player.classList.add('visible');
+            }
+            currentIndex = i;
+            paintPlayIcon(true);
+            loadSong(i);
+            safePlay();
+            showNotification('和 ' + (settings.partnerName || 'TA') + ' 一起听《' + songs[i].title + '》', 'success', 2600);
+        },
+        isPlaying: function () { return isPlaying; },
+        canInvite: function () { return songs.length > 0 && !!settings.musicPlayerEnabled; },
+        pickInviteSong: function () {
+            if (!songs.length) return null;
+            var i = Math.floor(Math.random() * songs.length);
+            return { index: i, title: songs[i].title, sub: songs[i].sub || '' };
+        },
+        currentSong: function () {
+            var s = songs[currentIndex];
+            return s ? { index: currentIndex, title: s.title, sub: s.sub || '' } : null;
+        }
+    };
 };
 
         function initCoreListeners() {
@@ -46409,10 +46586,41 @@ window.exitCollapseMode = function() {
             if (_lineTimer) { clearInterval(_lineTimer); _lineTimer = null; }
             _waiting = false;
             _wait = null;
-            startFilm(film, link, openMsg);
-            render(pane);
-            toast(partnerName() + ' 答应了，电影开始');
+            /* P55：邀请不再「默认答应」——TA 会接受、拒绝，或者说一会儿再看 */
+            var decision = (window.MochiInvite && window.MochiInvite.decide) ? window.MochiInvite.decide() : 'accept';
+            var name = partnerName();
+            if (decision === 'accept') {
+                startFilm(film, link, openMsg);
+                render(pane);
+                toast(name + ' 答应了，电影开始');
+            } else if (decision === 'reject') {
+                render(pane);
+                toast(name + ' 说现在不太想看，等下次吧', 3200);
+                if (window.MochiInvite && window.MochiInvite.note) window.MochiInvite.note(name + ' 拒绝了邀请，说等下次吧');
+            } else {
+                render(pane);
+                toast(name + ' 说一会儿再看', 3200);
+                if (window.MochiInvite && window.MochiInvite.note) window.MochiInvite.note(name + ' 说一会儿再看，等会儿再叫你');
+                if (window.MochiInvite && window.MochiInvite.later) {
+                    window.MochiInvite.later('movie', { film: film, link: link || '', openMsg: openMsg || '' });
+                }
+            }
         }, 1600 + rnd(1200));
+    }
+
+    /* P55：TA 发起邀请、我点了「接受」→ 直接进放映厅（页面没开就先打开电影页） */
+    function acceptInvite(payload) {
+        if (!payload || !payload.film) return;
+        startFilm(payload.film, payload.link || '', payload.openMsg || '');
+        var pg = document.getElementById('mx-page');
+        var showing = pg && pg.classList.contains('show') && pg.getAttribute('data-k') === 'movie';
+        if (showing) {
+            if (_pane && document.body.contains(_pane)) render(_pane);
+        } else if (window.MochiAdvPage && window.MochiAdvPage.open) {
+            window.MochiAdvPage.open('movie');
+        } else if (_pane && document.body.contains(_pane)) {
+            render(_pane);
+        }
     }
 
     function appendChat(m) {
@@ -46457,7 +46665,7 @@ window.exitCollapseMode = function() {
 
     window.MochiMovieUI = { render: function (pane, opts) { render(pane, opts); } };
     window.MochiMovie = {
-        version: '1.6.0-p54',
+        version: '1.6.0-p55',
         films: function () { return FILMS.slice(); },
         current: function () { return _state.cur; },
         history: function () { return _state.history.slice(); },
@@ -46471,6 +46679,7 @@ window.exitCollapseMode = function() {
             return normSettings(_state.settings);
         },
         start: startFilm,
+        acceptInvite: acceptInvite,
         end: endFilm,
         toEmbed: toEmbed,
         pcDomain: pcDomain,
@@ -47462,6 +47671,326 @@ window.exitCollapseMode = function() {
     window.addEventListener('mochi-ext:config', function (ev) {
         apply(ev.detail || window.MochiExt.getConfig());
     });
+})();
+
+</script>
+    <script data-src="js/invite.js">
+/* ===== js/invite.js ===== */
+/**
+ * js/invite.js
+ * P55 · 一起听歌 / 一起看电影 的「互相邀请」
+ * ------------------------------------------------------------------
+ * 站点没有服务端，TA 是本地模拟的，所以邀请是一套本地状态机：
+ *
+ *   我 → TA：点「邀请 TA 一起听 / 发出邀请」→ 等 1.6~2.8 秒
+ *             → TA 随机「接受 / 拒绝 / 一会儿再」
+ *    TA → 我：TA 隔一阵子主动发起 → 弹出浮层，用户选
+ *             「接受 / 拒绝 / 一会儿再」
+ *   谁说了「一会儿再」→ 90 秒后由 TA 再邀请一次（同一个人、同一部片/同一首歌）
+ *
+ * 不依赖电影页/播放器页是否打开：浮层挂在 body 上，任何页面都能收到。
+ */
+(function () {
+    'use strict';
+
+    if (window.MochiInvite) return;
+
+    var STYLE_ID = 'mx-invite-style';
+    var LAYER_ID = 'mx-invite-layer';
+    var LATER_MS = 90000;          // 「一会儿再」之后多久重新邀请
+    var DECIDE_MIN = 1600;
+    var DECIDE_MAX = 2800;
+    var TA_EVERY = 60000;          // TA 主动邀请的检查间隔
+    var TA_PROB = 0.15;            // 每次检查发起邀请的概率
+    var QUIET_AFTER_ACCEPT = 5 * 60 * 1000;
+
+    var _pending = null;           // {kind, payload, from:'me'|'ta', status}
+    var _decideTimer = null;
+    var _laterTimer = null;
+    var _taTimer = null;
+    var _recentAcceptAt = 0;
+    var _bound = false;
+
+    function partnerName() {
+        try {
+            if (typeof settings !== 'undefined' && settings && settings.partnerName) return settings.partnerName;
+        } catch (e) { }
+        return 'TA';
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function toast(text, ms) {
+        try { if (typeof showNotification === 'function') showNotification(text, 'info', ms || 2600); } catch (e) { }
+    }
+
+    /* 系统消息 + 右上角提示：邀请的结果要留痕，免得歌/电影自己变了不知道 */
+    function note(text) {
+        try {
+            if (typeof addMessage === 'function') {
+                addMessage({ id: Date.now(), text: text, timestamp: new Date(), type: 'system' });
+            }
+        } catch (e) { }
+        toast(text, 2800);
+    }
+
+    function kindWord(kind) {
+        return kind === 'movie' ? '看电影' : '听歌';
+    }
+
+    function detailOf(kind, payload) {
+        payload = payload || {};
+        if (kind === 'movie') {
+            var f = payload.film || {};
+            return '《' + esc(f.title || '一部电影') + '》';
+        }
+        return '《' + esc(payload.title || '一首歌') + '》';
+    }
+
+    /* ---------------- 样式与浮层 ---------------- */
+
+    function injectStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+        var css = ''
+            + '#' + LAYER_ID + '{position:fixed;inset:0;z-index:10060;display:none;align-items:center;'
+            + 'justify-content:center;padding:22px;background:rgba(0,0,0,.42);'
+            + 'backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}'
+            + '#' + LAYER_ID + '.show{display:flex;}'
+            + '#' + LAYER_ID + ' .mx-iv-card{width:100%;max-width:300px;background:var(--secondary-bg,#fff);'
+            + 'border:1px solid var(--border-color,rgba(0,0,0,.08));border-radius:20px;padding:22px 18px 16px;'
+            + 'box-shadow:0 14px 44px rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;'
+            + 'gap:8px;text-align:center;font-family:inherit;}'
+            + '#' + LAYER_ID + ' .mx-iv-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;'
+            + 'justify-content:center;font-size:20px;background:rgba(var(--accent-color-rgb,255,107,157),.12);'
+            + 'color:var(--accent-color,#ff6b9d);}'
+            + '#' + LAYER_ID + ' .mx-iv-ttl{font-size:15px;font-weight:700;color:var(--text-primary,#222);line-height:1.4;}'
+            + '#' + LAYER_ID + ' .mx-iv-sub{font-size:12.5px;color:var(--text-secondary,#888);line-height:1.5;}'
+            + '#' + LAYER_ID + ' .mx-iv-btns{display:flex;gap:8px;width:100%;margin-top:8px;}'
+            + '#' + LAYER_ID + ' .mx-iv-btn{flex:1;padding:9px 0;border-radius:12px;font-size:13px;font-family:inherit;'
+            + 'border:1px solid var(--border-color,rgba(0,0,0,.1));background:var(--primary-bg,#fff);'
+            + 'color:var(--text-primary,#222);cursor:pointer;white-space:nowrap;}'
+            + '#' + LAYER_ID + ' .mx-iv-btn.primary{background:var(--accent-color,#ff6b9d);border-color:transparent;color:#fff;}'
+            + '#' + LAYER_ID + ' .mx-iv-btn.ghost{flex:0 0 auto;padding:8px 18px;background:transparent;}'
+            + '#' + LAYER_ID + ' .mx-iv-btn:active{opacity:.75;}';
+        var el = document.createElement('style');
+        el.id = STYLE_ID;
+        el.textContent = css;
+        (document.head || document.documentElement).appendChild(el);
+    }
+
+    function ensureLayer() {
+        injectStyle();
+        var layer = document.getElementById(LAYER_ID);
+        if (layer) return layer;
+        layer = document.createElement('div');
+        layer.id = LAYER_ID;
+        layer.setAttribute('role', 'dialog');
+        layer.setAttribute('aria-modal', 'true');
+        layer.innerHTML = '<div class="mx-iv-card"></div>';
+        layer.addEventListener('click', function (ev) {
+            var b = ev.target && ev.target.closest ? ev.target.closest('[data-iv]') : null;
+            if (!b) return;
+            ev.stopPropagation();
+            var act = b.getAttribute('data-iv');
+            if (act === 'cancel') { cancel(); return; }
+            if (act === 'accept' || act === 'reject' || act === 'later') respond(act);
+        });
+        document.body.appendChild(layer);
+        _bound = true;
+        return layer;
+    }
+
+    function showCard(html) {
+        var layer = ensureLayer();
+        layer.querySelector('.mx-iv-card').innerHTML = html;
+        layer.classList.add('show');
+        layer.setAttribute('aria-hidden', 'false');
+    }
+
+    function hideCard() {
+        var layer = document.getElementById(LAYER_ID);
+        if (layer) {
+            layer.classList.remove('show');
+            layer.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    function renderWaiting(kind, payload) {
+        var name = partnerName();
+        showCard(
+            '<div class="mx-iv-ico">' + (kind === 'movie' ? '🎬' : '🎵') + '</div>'
+            + '<b class="mx-iv-ttl">正在邀请 ' + esc(name) + ' 一起' + kindWord(kind) + '…</b>'
+            + '<span class="mx-iv-sub">' + detailOf(kind, payload) + '</span>'
+            + '<div class="mx-iv-btns"><button class="mx-iv-btn ghost" type="button" data-iv="cancel">取消邀请</button></div>'
+        );
+    }
+
+    function renderPrompt(kind, payload) {
+        var name = partnerName();
+        showCard(
+            '<div class="mx-iv-ico">' + (kind === 'movie' ? '🎬' : '🎵') + '</div>'
+            + '<b class="mx-iv-ttl">' + esc(name) + ' 想和你一起' + kindWord(kind) + '</b>'
+            + '<span class="mx-iv-sub">' + detailOf(kind, payload) + '</span>'
+            + '<div class="mx-iv-btns">'
+            + '<button class="mx-iv-btn primary" type="button" data-iv="accept">接受</button>'
+            + '<button class="mx-iv-btn" type="button" data-iv="reject">拒绝</button>'
+            + '<button class="mx-iv-btn" type="button" data-iv="later">一会儿再</button>'
+            + '</div>'
+        );
+    }
+
+    /* ---------------- 决策与投递 ---------------- */
+
+    /* TA 对我邀请的回答：70% 接受 / 10% 拒绝 / 20% 一会儿再 */
+    function decide() {
+        var r = Math.random();
+        if (r < 0.7) return 'accept';
+        if (r < 0.8) return 'reject';
+        return 'later';
+    }
+
+    function deliver(kind, payload) {
+        _recentAcceptAt = Date.now();
+        try {
+            if (kind === 'movie') {
+                if (window.MochiMovie && window.MochiMovie.acceptInvite) window.MochiMovie.acceptInvite(payload);
+            } else {
+                if (window.MochiMusic && window.MochiMusic.acceptInvite) window.MochiMusic.acceptInvite(payload);
+            }
+        } catch (e) { console.warn('[invite] 投递失败', e); }
+    }
+
+    function scheduleLater(kind, payload) {
+        if (_laterTimer) clearTimeout(_laterTimer);
+        _laterTimer = setTimeout(function () {
+            _laterTimer = null;
+            if (_pending) return;
+            taInvite(kind, payload);
+        }, LATER_MS);
+    }
+
+    /* 我 → TA */
+    function invite(kind, payload) {
+        if (_pending) { toast('还有一条邀请没回应呢', 1800); return false; }
+        if (kind === 'movie' && !payload) return false;
+        _pending = { kind: kind, payload: payload || {}, from: 'me' };
+        renderWaiting(kind, payload);
+        var ms = DECIDE_MIN + Math.random() * (DECIDE_MAX - DECIDE_MIN);
+        if (_decideTimer) clearTimeout(_decideTimer);
+        _decideTimer = setTimeout(function () {
+            _decideTimer = null;
+            if (!_pending || _pending.from !== 'me') return;
+            var d = decide();
+            _pending = null;
+            hideCard();
+            var name = partnerName();
+            var w = kindWord(kind);
+            if (d === 'accept') {
+                note(name + ' 接受了邀请，一起' + w + detailOf(kind, payload));
+                deliver(kind, payload);
+            } else if (d === 'reject') {
+                note(name + ' 说现在不太想' + w + '，等下次吧');
+            } else {
+                note(name + ' 说一会儿再' + w + '，等会儿再叫你');
+                scheduleLater(kind, payload);
+            }
+        }, ms);
+        return true;
+    }
+
+    /* TA → 我 */
+    function taInvite(kind, payload) {
+        if (_pending) return false;
+        if (kind === 'movie') {
+            var okMovie = window.MochiExt && window.MochiExt.isEnabled && window.MochiExt.isEnabled('movie');
+            if (!okMovie) return false;
+        }
+        _pending = { kind: kind, payload: payload || {}, from: 'ta' };
+        renderPrompt(kind, payload);
+        return true;
+    }
+
+    function cancel() {
+        if (!_pending) { hideCard(); return; }
+        if (_pending.from === 'me') {
+            _pending = null;
+            if (_decideTimer) { clearTimeout(_decideTimer); _decideTimer = null; }
+            hideCard();
+            toast('已取消邀请', 1600);
+        }
+    }
+
+    function respond(choice) {
+        var p = _pending;
+        if (!p || p.from !== 'ta') return;
+        _pending = null;
+        hideCard();
+        var name = partnerName();
+        var w = kindWord(p.kind);
+        if (choice === 'accept') {
+            note('我接受了 ' + name + ' 的邀请，一起' + w + detailOf(p.kind, p.payload));
+            deliver(p.kind, p.payload);
+        } else if (choice === 'reject') {
+            note('我拒绝了 ' + name + ' 的邀请');
+        } else {
+            note('我说一会儿再' + w + '，' + name + ' 说等会儿再来问');
+            scheduleLater(p.kind, p.payload);
+        }
+    }
+
+    /* TA 隔一阵子主动发起邀请 */
+    function proactiveTick() {
+        if (document.hidden) return;
+        if (_pending) return;
+        if (_laterTimer) return;
+        if (Date.now() - _recentAcceptAt < QUIET_AFTER_ACCEPT) return;
+        if (Math.random() >= TA_PROB) return;
+
+        var canMovie = !!(window.MochiExt && window.MochiExt.isEnabled && window.MochiExt.isEnabled('movie')
+            && window.MochiMovie && !window.MochiMovie.current());
+        var canMusic = !!(window.MochiMusic && window.MochiMusic.canInvite && window.MochiMusic.canInvite());
+        if (!canMovie && !canMusic) return;
+
+        var pickMovie = canMovie && (!canMusic || Math.random() < 0.5);
+        if (pickMovie) {
+            var films = window.MochiMovie.films ? window.MochiMovie.films() : [];
+            if (!films.length) return;
+            var f = films[Math.floor(Math.random() * films.length)];
+            taInvite('movie', { film: f, link: '', openMsg: '' });
+        } else {
+            var song = window.MochiMusic.pickInviteSong ? window.MochiMusic.pickInviteSong() : null;
+            if (song) taInvite('music', song);
+        }
+    }
+
+    function start() {
+        if (_taTimer) return;
+        _taTimer = setInterval(proactiveTick, TA_EVERY);
+    }
+
+    window.MochiInvite = {
+        version: '1.0.0-p55',
+        invite: invite,
+        taInvite: taInvite,
+        respond: respond,
+        cancel: cancel,
+        decide: decide,
+        later: scheduleLater,
+        note: note,
+        pending: function () { return _pending; },
+        _tick: proactiveTick,
+        _setLaterMs: function (ms) { LATER_MS = Number(ms) || 0; },
+        _resetQuiet: function () { _recentAcceptAt = 0; }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
 })();
 
 </script>
