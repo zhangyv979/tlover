@@ -7400,6 +7400,92 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     opacity: 0.8;
         }
 
+        /* P54：批量删除 —— 顶部操作条 + 每行的圆形勾选 */
+        .pl-select-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    margin: 0 10px 6px;
+    border-radius: 10px;
+    background: rgba(var(--accent-color-rgb), 0.1);
+    border: 1px solid rgba(var(--accent-color-rgb), 0.28);
+        }
+
+        .pl-select-bar .pl-sel-count {
+    flex: 1;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+        }
+
+        .pl-select-bar .pl-sel-count b {
+    color: var(--accent-color);
+    font-size: 13px;
+    margin: 0 1px;
+        }
+
+        .pl-select-bar button {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1;
+    padding: 6px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+        }
+
+        .pl-select-bar button:hover {
+    background: var(--primary-bg);
+        }
+
+        .pl-select-bar button.danger {
+    border-color: rgba(255, 71, 87, 0.5);
+    color: #ff4757;
+        }
+
+        .pl-select-bar button.danger:disabled {
+    opacity: 0.4;
+    cursor: default;
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+        }
+
+        .pl-check {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    font-size: 10px;
+    transition: all 0.15s ease;
+        }
+
+        .playlist-item.selected {
+    background-color: rgba(var(--accent-color-rgb), 0.12);
+        }
+
+        .playlist-item.selected .pl-check {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+        }
+
+        .playlist-item.selecting .item-actions {
+    display: none;
+        }
+
+        .playlist-item.selecting .song-info {
+    min-width: 0;
+        }
+
         .pagination {
             display: none !important;
         }
@@ -11459,6 +11545,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             transition-delay: 0s !important;
         }
 
+/* ============================================================
+   P46：设置弹窗底部的构建版本
+   用途只有一个 —— 更新之后能一眼看出「装的是哪一版、什么时候打的」。
+   以前只能靠 zip 文件名猜，包里 p44、手机上还显示旧画面时就会以为没更新。
+   允许长按选中，方便直接把这一行发出来核对。
+   ============================================================ */
+.app-ver {
+    margin: 2px 0 12px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: .3px;
+    color: var(--text-secondary);
+    opacity: .82;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
 </style>
 
     <style id="css-live-preview-style"></style>
@@ -11954,7 +12058,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 <div class="modal" id="envelope-view-modal" style="z-index:2100;">
     <div class="modal-content" style="overflow:hidden;padding:0;background:transparent;max-height:92vh;display:flex;flex-direction:column;">
-    <div style="background:var(--secondary-bg);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;">
+    <div style="background:var(--secondary-bg);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-height:0;flex:1;">
         <div style="background:var(--accent-color);padding:0;position:relative;overflow:hidden;flex-shrink:0;">
             <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 2px,transparent 2px,transparent 12px);pointer-events:none;"></div>
             <div style="position:relative;padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;">
@@ -12110,6 +12214,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 </div>
             </div>
 
+            <div class="app-ver" id="app-ver" title="构建版本 · 更新后这里会变">1.6.0-p54 · 12-13 14:33</div>
 
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-secondary" id="cancel-settings">关闭</button>
@@ -16498,8 +16603,8 @@ async function importAllData(file) {
         const pickSelected = () => new Promise((resolve) => {
             const overlay = document.createElement('div');
             overlay.style.cssText = `
-                position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.6);
-                backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;
+                position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.68);
+                display:flex;align-items:flex-end;justify-content:center;
             `;
             overlay.innerHTML = `
                 <div style="
@@ -17547,9 +17652,9 @@ function saveKeyWithMedia(key, value) {
 
         function clearAllAppData() {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
     overlay.innerHTML = `
-        <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
+        <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
             <div style="text-align:center;margin-bottom:20px;">
                 <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,80,80,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
                     <i class="fas fa-trash-alt" style="color:#ff5050;font-size:20px;"></i>
@@ -19481,14 +19586,40 @@ function showModal(modalElement, focusElement = null) {
                vh 就跟着一起缩 —— 卡片每帧变矮一点，内部 flex 逐帧重排，
                信封那道 clip-path 三角还得每帧重裁。打字页面的"闪"主要来自这里。
                锁成 px 之后键盘再怎么弹，卡片只是一个整体被推上去，不再逐帧变形。
-               键盘已经开着时不锁：那时的 80vh 是按缩小后的视口算的，锁下来会偏矮。 */
+               （P48 起连「键盘已经开着」这一路也锁了，见下面。） */
             if (content) {
                 content.style.maxHeight = '';
+                /* P48：改成按 visualViewport 算，不再「键盘开着就不锁」。
+                   原来键盘开着时直接放弃冻结，卡片就退回 80vh —— 而 vh 在
+                   键盘动画期间是逐帧变的，卡片跟着逐帧变形，正是「闪」。
+                   现在用键盘弹起后真正剩多少高度（vv.height）来算上限，
+                   键盘开着也能锁成一个固定像素，之后就不再动。 */
                 const vv = window.visualViewport;
-                const kbOpen = !!(vv && (window.innerHeight - vv.height) > 120);
-                if (!kbOpen) {
-                    const h = Math.round(content.getBoundingClientRect().height);
-                    if (h > 0) content.style.maxHeight = h + 'px';
+                const avail = Math.round((vv && vv.height ? vv.height : window.innerHeight) - 24);
+                /* 只写上限，不写「当前量到的高度」。
+                   早先量 natural 再锁：信件正文、回复列表这些内容是异步填进来的，
+                   打开那一刻量到 144px，锁死 144px，正文填进来就被裁成一条。
+                   max-height 本来就是上限，内容不满时卡片自己会矮，不必替它决定。 */
+                if (avail > 0) content.style.maxHeight = avail + 'px';
+                /* 键盘弹起后可视区真的变小了，锁死的 px 会超过它 —— 这时卡片
+                   会上下溢出，只能靠 .modal 的 safe center 兜住。所以在可视区
+                   稳定之后（防抖 260ms）再重算一次，让它缩到装得下。
+                   只在稳定后算，不在动画期间算：逐帧改高度正是「闪」的来源。 */
+                if (!modalElement._fitBound && window.visualViewport) {
+                    modalElement._fitBound = true;
+                    let _t = 0;
+                    const _kick = () => {
+                        if (_t) clearTimeout(_t);
+                        _t = setTimeout(() => {
+                            _t = 0;
+                            if (getComputedStyle(modalElement).display === 'none') return;
+                            const v2 = window.visualViewport;
+                            const a2 = Math.round((v2 && v2.height ? v2.height : window.innerHeight) - 24);
+                            if (a2 > 0) content.style.maxHeight = a2 + 'px';
+                        }, 260);
+                    };
+                    window.visualViewport.addEventListener('resize', _kick, { passive: true });
+                    window.visualViewport.addEventListener('scroll', _kick, { passive: true });
                 }
             }
             /* 等卡片落位再聚焦。原来 100ms 就 focus，键盘正好在卡片刚出现时弹起，
@@ -19531,9 +19662,9 @@ function showModal(modalElement, focusElement = null) {
 
         function exportChatHistory() {
             const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
             overlay.innerHTML = `
-                <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
+                <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
                     <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                         <i class="fas fa-file-export" style="color:var(--accent-color);font-size:14px;"></i>选择导出内容
                     </div>
@@ -19772,7 +19903,7 @@ function showModal(modalElement, focusElement = null) {
                     }
 
                     const overlay = document.createElement('div');
-                    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
 
                     const makeRow = (id, icon, label, sublabel, available, checked) => {
                         if (!available) return '';
@@ -19784,7 +19915,7 @@ function showModal(modalElement, focusElement = null) {
                     };
 
                     overlay.innerHTML = `
-                        <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
+                        <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
                             <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                                 <i class="fas fa-file-import" style="color:var(--accent-color);font-size:14px;"></i>选择导入内容
                             </div>
@@ -20763,8 +20894,8 @@ function _showMoodImportPicker(data) {
 
     const overlay = document.createElement('div');
     overlay.style.cssText = `
-        position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);
-        backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;
+        position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.68);
+        display:flex;align-items:flex-end;justify-content:center;
     `;
     overlay.innerHTML = `
         <div style="
@@ -22788,24 +22919,21 @@ function _showGroupManager() {
     };
 
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:24px;
-        width:92%;max-width:400px;max-height:85vh;
+        width:92%;max-width:400px;
         display:flex;flex-direction:column;gap:14px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
     panel.innerHTML = `
-        <style>
-            @keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
-        </style>
         <div style="display:flex;align-items:center;justify-content:space-between;">
             <div style="font-size:16px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
                 ${ICONS.folder} 分组管理
             </div>
             <button id="gm-close" style="width:30px;height:30px;border-radius:50%;border:none;background:var(--primary-bg);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;">${ICONS.close}</button>
         </div>
-        <div id="gm-list" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:55vh;"></div>
+        <div id="gm-list" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:100%;"></div>
         <button id="gm-add" style="
             width:100%;padding:12px;border:1.5px dashed var(--accent-color);border-radius:13px;
             background:transparent;color:var(--accent-color);font-size:13px;cursor:pointer;
@@ -22817,6 +22945,7 @@ function _showGroupManager() {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
     render();
 
     panel.querySelector('#gm-close').onclick = () => overlay.remove();
@@ -22833,14 +22962,13 @@ function _showGroupEditor(group, ctx) {
     let selectedColor = initColor;
 
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:24px;
         width:92%;max-width:380px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
     panel.innerHTML = `
-        <style>@keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }</style>
         <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:18px;">
             ${isNew ? '新建分组' : '编辑分组'}
         </div>
@@ -22906,6 +23034,7 @@ function _showGroupEditor(group, ctx) {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     const updateColor = (color) => {
         selectedColor = color;
@@ -22973,16 +23102,15 @@ function _showSingleItemGroupPicker(itemText, ctx) {
     const currentGroup = groups.find(g => g.items && g.items.includes(itemText));
 
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:22px;
         width:92%;max-width:340px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
     panel.innerHTML = `
-        <style>@keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }</style>
         <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:14px;">选择分组</div>
-        <div style="display:flex;flex-direction:column;gap:7px;max-height:55vh;overflow-y:auto;margin-bottom:14px;">
+        <div style="display:flex;flex-direction:column;gap:7px;max-height:100%;overflow-y:auto;margin-bottom:14px;">
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border-radius:11px;border:1.5px solid ${!currentGroup ? 'var(--accent-color)' : 'var(--border-color)'};background:${!currentGroup ? 'rgba(var(--accent-color-rgb),0.06)' : 'var(--primary-bg)'};">
                 <input type="radio" name="sgp" value="" ${!currentGroup ? 'checked' : ''} style="accent-color:var(--accent-color);">
                 <span style="font-size:13px;color:var(--text-secondary);">不分组</span>
@@ -23003,6 +23131,7 @@ function _showSingleItemGroupPicker(itemText, ctx) {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     panel.querySelector('#sgp-cancel').onclick = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
@@ -23034,14 +23163,13 @@ function _showBatchGroupPicker() {
     const overlay = _makeOverlay();
 
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:22px;
         width:92%;max-width:340px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
     panel.innerHTML = `
-        <style>@keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }</style>
         <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">批量分组</div>
         <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">将 <strong style="color:var(--text-primary);">${selectedItems.length}</strong> 条内容移入分组</div>
         <div style="display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow-y:auto;margin-bottom:14px;">
@@ -23065,6 +23193,7 @@ function _showBatchGroupPicker() {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     panel.querySelector('#bgp-cancel').onclick = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
@@ -23193,14 +23322,13 @@ function _showExportUI() {
     if (anyGroupExists) {
         const overlay = _makeOverlay();
         const panel = document.createElement('div');
+        panel.setAttribute('data-rl-panel', '');
         panel.style.cssText = `
             background:var(--secondary-bg);border-radius:22px;padding:24px;
             width:92%;max-width:380px;
             box-shadow:0 24px 80px rgba(0,0,0,.45);
-            animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
         `;
         panel.innerHTML = `
-            <style>@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}</style>
             <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 ${ICONS.export} 导出方式
             </div>
@@ -23238,6 +23366,7 @@ function _showExportUI() {
         `;
         overlay.appendChild(panel);
         document.body.appendChild(overlay);
+        _fitPanel(panel);
 
         panel.querySelector('#_exp_cancel_btn').onclick = () => overlay.remove();
         overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
@@ -23308,15 +23437,14 @@ function _showGroupExportPicker(type) {
 
     const overlay = _makeOverlay();
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:24px;
-        width:92%;max-width:380px;max-height:85vh;
+        width:92%;max-width:380px;
         display:flex;flex-direction:column;gap:14px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
     panel.innerHTML = `
-        <style>@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}</style>
         <div style="font-size:16px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
             ${ICONS.folderBig} 选择分组导出
         </div>
@@ -23331,6 +23459,7 @@ function _showGroupExportPicker(type) {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     const listEl = panel.querySelector('#_gep_list');
     cfg.groups.forEach((g, i) => {
@@ -23393,15 +23522,14 @@ function _showAnnouncementExportPicker() {
 
     const overlay = _makeOverlay();
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:24px;
         width:92%;max-width:380px;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
         display:flex;flex-direction:column;gap:14px;
     `;
     panel.innerHTML = `
-        <style>@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}</style>
         <div style="font-size:16px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
             ${ICONS.folderBig} 选择导出内容
         </div>
@@ -23426,6 +23554,7 @@ function _showAnnouncementExportPicker() {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     panel.querySelector('#_aep_cancel').onclick = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
@@ -23617,15 +23746,17 @@ function _showImportUI(data) {
 }
 
 function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = false) {
+    _bindFit();   // 这个 sheet 不走 _makeOverlay，得自己绑一次键盘监听
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s ease;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.62);'
+        + 'display:flex;align-items:flex-end;justify-content:center;'
+        + 'overflow-y:auto;overscroll-behavior:contain;';
 
     let modeVal = 'merge';
 
     overlay.innerHTML = `
         <style>
             @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-            @keyframes slideUpSheet { from{transform:translateY(100%)} to{transform:translateY(0)} }
             .io-module-row {
                 display:flex;align-items:center;gap:12px;cursor:pointer;
                 padding:12px 14px;border-radius:14px;background:var(--primary-bg);
@@ -23653,9 +23784,8 @@ function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = fals
             background:var(--secondary-bg);border-radius:24px 24px 0 0;
             width:100%;max-width:500px;padding:0 0 env(safe-area-inset-bottom,0);
             box-shadow:0 -10px 60px rgba(0,0,0,.3);
-            animation:slideUpSheet 0.3s cubic-bezier(0.34,1.56,0.64,1);
-            max-height:92vh;display:flex;flex-direction:column;
-        ">
+            max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;
+        " data-rl-panel>
             <div style="width:36px;height:4px;border-radius:2px;background:var(--border-color);margin:12px auto 0;flex-shrink:0;"></div>
             <div style="padding:18px 22px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
                 <div>
@@ -23705,6 +23835,7 @@ function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = fals
         </div>
     `;
     document.body.appendChild(overlay);
+    _fitPanel(overlay.querySelector('[data-rl-panel]'));
 
     overlay.querySelectorAll('.io-toggle').forEach(sw => {
         sw.onclick = () => {
@@ -23727,9 +23858,69 @@ function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = fals
     };
 }
 
+/* ---------------- P48：这批弹层的「稳」写法 ----------------
+   回复库这套弹层不在 .modal 体系里，是各自现建的 overlay + panel，
+   P37/P41 修 .modal 时一处都没碰到它们 —— 所以「自定义回复页还是闪」。
+
+   从用户拍的慢放帧能看清病状：panel 的白色背景只剩顶上一条，
+   但里面的文字、输入框、按钮全都好好地在原位。
+   布局没变（top 一直固定在 21%），变的是「画出来没有」——
+   这是合成层的纹理丢了，不是页面在重排。
+
+   四个诱因，在这里一次性拆掉：
+     1. animation: popIn 带 transform: scale(.93)。只要 transform 不是 none，
+        panel 就被提升成独立合成层；动画结束后很多 WebView 不回收这个层，
+        之后键盘一改视口，这一层要重新光栅化，只画了顶上那块 tile。
+     2. backdrop-filter: blur(8px) 铺满全屏，而且外层 .modal 本来就有一层
+        blur(6px) —— 双层模糊要二次采样，每帧都重算，低端 GPU 直接掉帧。
+     3. max-height: 85~88vh：键盘弹起时 vh 逐帧变，panel 逐帧变矮，
+        内部 flex 逐帧重排，textarea 的高度反复算。
+     4. align-items: center：panel 比可视区高时上下各溢出一半，
+        一碰就滚，看着像弹窗在自己上下跳。
+
+   改法：去掉动画、去掉 blur、高度由 JS 冻成 px（键盘稳定后才重算一次）、
+   垂直居中改成 safe center + 容器可滚。
+   ------------------------------------------------------------ */
+const RL_OV_CSS = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.62);'
+    + 'display:flex;align-items:center;align-items:safe center;justify-content:center;'
+    + 'padding:16px 0;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;';
+
+/* 把 panel 的高度上限冻成像素：可视区高度减上下留白。
+   键盘弹起后 visualViewport 会变矮，但我们只在它稳定 250ms 后才重算一次，
+   动画期间绝不逐帧改 —— 那正是「闪」的来源。 */
+function _fitPanel(panel) {
+    if (!panel) return;
+    /* box-sizing 必须显式给：原来的 panel 是 content-box，
+       max-height 只管内容高度，加上 24px 上下内边距后实际比算出来的高 48px。 */
+    panel.style.boxSizing = 'border-box';
+    const vv = window.visualViewport;
+    const avail = Math.round((vv && vv.height ? vv.height : window.innerHeight) - 32);
+    panel.style.maxHeight = Math.max(220, avail) + 'px';
+}
+
+function _bindFit() {
+    if (window.__rlFitBound) return;
+    window.__rlFitBound = true;
+    let timer = 0;
+    const run = () => {
+        timer = 0;
+        document.querySelectorAll('[data-rl-panel]').forEach(_fitPanel);
+    };
+    const kick = () => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(run, 250);
+    };
+    window.addEventListener('resize', kick, { passive: true });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', kick, { passive: true });
+        window.visualViewport.addEventListener('scroll', kick, { passive: true });
+    }
+}
+
 function _makeOverlay() {
+    _bindFit();
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;';
+    overlay.style.cssText = RL_OV_CSS;
     return overlay;
 }
 
@@ -23738,13 +23929,12 @@ function _showBatchAddDialog() {
     const groups = ctx.groups;
     const overlay = _makeOverlay();
     const panel = document.createElement('div');
+    panel.setAttribute('data-rl-panel', '');
     panel.style.cssText = `
         background:var(--secondary-bg);border-radius:22px;padding:24px;
         width:92%;max-width:420px;
-        max-height:88vh;
         display:flex;flex-direction:column;
         box-shadow:0 24px 80px rgba(0,0,0,.45);
-        animation:popIn 0.22s cubic-bezier(.34,1.56,.64,1);
     `;
 
     const hasGroups = groups && groups.length > 0;
@@ -23765,10 +23955,6 @@ function _showBatchAddDialog() {
     ` : '';
 
     panel.innerHTML = `
-        <style>
-            @keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
-            @keyframes baGroupSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
-        </style>
         <div style="flex-shrink:0;font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">批量添加${getCategoryName(currentSubTab)}</div>
         <div style="flex-shrink:0;font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">每行一条，自动去重</div>
 
@@ -23812,6 +23998,7 @@ function _showBatchAddDialog() {
     `;
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
+    _fitPanel(panel);
 
     const ta = panel.querySelector('#batch-add-input');
     const countEl = panel.querySelector('#batch-add-count');
@@ -25489,9 +25676,9 @@ document.addEventListener('DOMContentLoaded', function() {
 if (exportAllBtn) {
         exportAllBtn.addEventListener('click', async function() {
             const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
             overlay.innerHTML = `
-                <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
+                <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
                     <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px;display:flex;align-items:center;gap:8px;">
                         <i class="fas fa-archive" style="color:var(--accent-color);font-size:14px;"></i>全量备份导出
                     </div>
@@ -28534,7 +28721,7 @@ function initComboMenu() {
 
         var wrap = document.createElement('div');
         wrap.id = 'poke-sym-modal';
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);';
         wrap.innerHTML = [
             '<div style="background:var(--primary-bg);border-radius:20px;padding:22px 20px;width:min(340px,92vw);box-shadow:0 20px 60px rgba(0,0,0,0.28);border:1px solid var(--border-color);">',
               '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">',
@@ -31791,6 +31978,14 @@ function setupTutorialListeners() {
     const DEV_KEY = (window.APP_PREFIX || 'CHAT_APP_V3_') + 'bodian_devid';
     const CACHE_TTL = 8 * 60 * 1000;   // 直链带时效，缓存 8 分钟
 
+    /* 车机版（天宝）通道：不查账号、不要签名，直接给整首。
+       这是平台给车载播放器留的公开接口，实测连会员曲（payInfo.play=1111）
+       都能拿到完整 128k mp3。br 只有两档有效：128kmp3 / 2000kflac；
+       320kmp3 会退化成 12 秒片段。 */
+    const CAR = 'https://mobi.kuwo.cn/mobi.s?f=web&user=';
+    const CAR_Q = '&source=kwplayerhd_ar_4.3.0.8_tianbao_T1A_qirui.apk'
+        + '&type=convert_url_with_sign&br=128kmp3&rid=';
+
     const MSG = {
         402: '接口暂时拒绝了请求，稍后再试',
         407: '这首歌有地区版权限制',
@@ -31833,7 +32028,9 @@ function setupTutorialListeners() {
         }
         const code = Number(j && j.code);
         if (code !== 200) {
-            throw new Error(MSG[code] || (j && j.msg) || ('接口错误 ' + (j && j.code)));
+            const err = new Error(MSG[code] || (j && j.msg) || ('接口错误 ' + (j && j.code)));
+            err.code = code;
+            throw err;
         }
         return (j && j.data) || {};
     }
@@ -31938,6 +32135,41 @@ function setupTutorialListeners() {
         throw lastErr || new Error('读不到这个歌单');
     }
 
+    /* 走车机通道取整首地址。
+       要点三条：
+       1. 不带任何自定义请求头 —— 带了 plat/channel 会触发预检，而它的
+          Access-Control-Allow-Headers 里没有这两个，预检直接挂；
+       2. type=0 才是正片，type=1 是插播的 12 秒广告（约三成概率），换 user 重试；
+       3. 给的是 http://car-*.kuwo.cn/…，https 页面会被当混合内容拦掉，换成 https。 */
+    async function viaCar(musicId) {
+        for (let i = 0; i < 5; i++) {
+            const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : 0;
+            try {
+                const user = 1000000 + Math.floor(Math.random() * 9000000);
+                const res = await fetch(CAR + user + CAR_Q + musicId, ctrl
+                    ? { signal: ctrl.signal, mode: 'cors', credentials: 'omit', cache: 'no-store' }
+                    : { mode: 'cors', credentials: 'omit', cache: 'no-store' });
+                const j = await res.json();
+                const d = (j && j.data) || {};
+                const url = d.url || '';
+                const dur = Number(d.duration) || 0;
+                if (url && Number(d.type) === 0 && dur >= 40) {
+                    return {
+                        url: url.replace(/^http:\/\//, 'https://'),
+                        duration: dur,
+                        format: d.format || ''
+                    };
+                }
+            } catch (e) {
+                /* 广告、超时、网络抖一下都当没拿到，换 user 再来 */
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+        return null;
+    }
+
     /* 播放地址：能播就给地址，不能播就说清楚为什么 */
     async function resolve(musicId) {
         const key = String(musicId || '').replace(/\D/g, '');
@@ -31945,6 +32177,19 @@ function setupTutorialListeners() {
 
         const hit = cache[key];
         if (hit && (Date.now() - hit.at) < CACHE_TTL) return hit;
+
+        /* 先试车机通道：会员曲也能拿整首，且不消耗账号票据 */
+        const car = await viaCar(key);
+        if (car) {
+            const r = {
+                ok: true, url: car.url, trial: false,
+                start: 0, end: 0,
+                duration: car.duration,
+                at: Date.now(), via: 'car'
+            };
+            cache[key] = r;
+            return r;
+        }
 
         let d;
         try {
@@ -31955,6 +32200,35 @@ function setupTutorialListeners() {
 
         const st = Number(d.status);
         const a = d.audition || {};
+
+        /* 先直接要一次完整地址。checkRight 的 status 只是个版权标记，不代表 audioUrl
+           拿不到：实测周杰伦、陈奕迅这批 status=1（标着 VIP）的歌，audioUrl 照样给整首
+           （3~4MB，215~269 秒对得上，支持 Range 拖进度）。以前看到 status≠0 就放弃，
+           把一整首歌降级成 29 秒试听。 */
+        let denied = 0;
+        try {
+            const au = await get('/api/play/music/v2/audioUrl',
+                { devId: devId(), musicId: key, format: 'mp3', br: '128kmp3', freeSign: '' });
+            const u = (au && (au.audioHttpsUrl || au.audioUrl)) || '';
+            if (u) {
+                const dur = Number(au.duration) || 0;
+                /* 少数歌 audioUrl 给的是 30 秒片段，别把它当整首 */
+                const short = st === 3 && dur > 0 && dur <= 40;
+                const r = {
+                    ok: true, url: u,
+                    trial: short,
+                    start: 0, end: short ? dur : 0,
+                    duration: dur,
+                    at: Date.now()
+                };
+                cache[key] = r;
+                return r;
+            }
+        } catch (e) {
+            /* 20018「没有解锁付费歌曲」：这是会员曲，不是网络问题，
+               下面的 status 分支会把 status=3 误判成 unknown */
+            if (e && e.code === 20018) denied = 20018;
+        }
 
         if ((st === 3 || st === 0) && (a.https || a.url)) {
             const r = {
@@ -31969,22 +32243,10 @@ function setupTutorialListeners() {
             return r;
         }
 
-        if (st === 0) {
-            try {
-                const au = await get('/api/play/music/v2/audioUrl',
-                    { devId: devId(), musicId: key, format: 'mp3', br: '128kmp3', freeSign: '' });
-                const u = (au && (au.audioHttpsUrl || au.audioUrl)) || '';
-                if (u) {
-                    const r = { ok: true, url: u, trial: false, start: 0, end: 0, duration: 0, at: Date.now() };
-                    cache[key] = r;
-                    return r;
-                }
-            } catch (e) { /* 落到下面的失败分支 */ }
-        }
-
         return {
             ok: false,
-            reason: st === 1 ? 'vip' : (st === 7 ? 'right' : 'unknown'),
+            reason: denied === 20018 ? 'vip'
+                : (st === 1 ? 'vip' : (st === 7 ? 'right' : 'unknown')),
             status: st
         };
     }
@@ -31992,7 +32254,7 @@ function setupTutorialListeners() {
     function clearCache() { Object.keys(cache).forEach(k => delete cache[k]); }
 
     window.MochiBodian = {
-        version: '1.0.0-p27',
+        version: '1.0.0-p54',
         parseLink: parseLink,
         fetchSong: fetchSong,
         fetchPlaylist: fetchPlaylist,
@@ -34420,6 +34682,11 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     let searchTerm = '';
     let isSearchVisible = false;
 
+    /* P54：批量删除。勾的是「歌本身」而不是下标——删掉几首、重画列表之后，
+       下标会整体前移，勾选态就会串到别人身上。 */
+    let selectMode = false;
+    let pickedSongs = new Set();
+
     let trialEnd = 0;          // 当前这首的试听终点（0 = 完整可播）
     let lastObjUrl = '';       // 本地音频生成的对象地址，换歌时回收
 
@@ -34440,9 +34707,38 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     function playFailText(song, r) {
         const name = '《' + (song.title || '这首') + '》';
         if (r && r.reason === 'net') return '取播放地址失败：' + (r.message || '网络不通');
-        if (r && r.reason === 'vip') return name + '要会员才能完整播放，可以点歌名右侧编辑补一条音频直链';
+        if (r && r.reason === 'vip') return name + '是会员专属版本，站点读不到你的会员；可以去波点 App 听，或换同名的翻唱/现场版';
         if (r && r.reason === 'right') return name + '需要额外权限，暂时放不了';
         return name + '暂时没有可播地址，可以先补一条直链';
+    }
+
+    /* 接口报的时长不等于文件真实长度：audioUrl 偶尔说「309 秒」，其实塞的是 29 秒片段。
+       等 <audio> 解出真实时长后校正一次，免得列表写 5:09、实际 0:29 还一声不吭。 */
+    let auditHandler = null;
+    function auditAudioDuration(song, declared) {
+        if (auditHandler) {
+            audio.removeEventListener('loadedmetadata', auditHandler);
+            audio.removeEventListener('durationchange', auditHandler);
+            auditHandler = null;
+        }
+        const check = function () {
+            if (songs[currentIndex] !== song) return;
+            const real = isFinite(audio.duration) ? Math.round(audio.duration) : 0;
+            if (!real || real < 5) return;
+            audio.removeEventListener('loadedmetadata', check);
+            audio.removeEventListener('durationchange', check);
+            auditHandler = null;
+            song.dur = real;
+            const claimed = Number(declared) || 0;
+            if (claimed >= 60 && real <= 40) {
+                song.tmpEnd = real;
+                trialEnd = real;
+                paintSub(song, '试听 ' + fmtTime(real));
+            }
+        };
+        auditHandler = check;
+        audio.addEventListener('loadedmetadata', check);
+        audio.addEventListener('durationchange', check);
     }
 
     function loadSong(index, opt) {
@@ -34503,6 +34799,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                 audio.src = r.url;
                 trialEnd = want.tmpEnd;
                 paintSub(want, trialEnd ? ('试听 ' + fmtTime(trialEnd)) : '');
+                auditAudioDuration(want, r.duration);
                 if (isPlaying) safePlay();
             }).catch(() => { paintSub(want, ''); });
         } else {
@@ -34648,10 +34945,17 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         showNotification('正在导入 ' + list.length + ' 个音频…', 'info', 2600);
 
         const startLen = songs.length;
+        const seen = new Set();
+        songs.forEach(s => { const k = songKey(s); if (k) seen.add(k); });
         let add = 0;
+        let dup = 0;
         let fail = 0;
         for (let i = 0; i < list.length; i++) {
             const f = list[i];
+            const title = f.name.replace(/\.[^.]+$/, '') || '本地音频';
+            const probeKey = 'l:' + normText(title);
+            /* 同一个文件再导一次不该多出一条（文件名 = 这首歌的身份） */
+            if (seen.has(probeKey)) { dup++; continue; }
             try {
                 const key = APP_PREFIX + 'localAudio_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
                 await localforage.setItem(key, { name: f.name, type: f.type, size: f.size, blob: f });
@@ -34659,12 +34963,13 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                 const dur = await readAudioDuration(tmp);
                 try { URL.revokeObjectURL(tmp); } catch (e) { }
                 songs.push({
-                    title: f.name.replace(/\.[^.]+$/, '') || '本地音频',
+                    title: title,
                     sub: '本地音频',
                     url: '',
                     localKey: key,
                     dur: dur
                 });
+                seen.add(probeKey);
                 add++;
             } catch (e) {
                 console.error('[local audio] 导入失败', f.name, e);
@@ -34675,8 +34980,15 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         savePlaylist();
         const playingNow = !audio.paused && !!audio.currentSrc;
         if (add && !playingNow) { currentIndex = startLen; loadSong(currentIndex); }
-        if (add) showNotification('已导入 ' + add + ' 个本地音频' + (fail ? ('，' + fail + ' 个失败') : ''), 'success', 2800);
-        else showNotification('一个都没导入成功，可能是存储空间满了', 'error', 3200);
+        if (add) {
+            showNotification('已导入 ' + add + ' 个本地音频'
+                + (dup ? ('，跳过 ' + dup + ' 个重复') : '')
+                + (fail ? ('，' + fail + ' 个失败') : ''), 'success', 3000);
+        } else if (dup) {
+            showNotification('这 ' + dup + ' 个音频已经在歌单里了', 'info', 2400);
+        } else {
+            showNotification('一个都没导入成功，可能是存储空间满了', 'error', 3200);
+        }
     }
 
     function openEditModal(index) {
@@ -34727,8 +35039,59 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
     /* 波点 / 酷我的歌单与单曲解析都走 MochiBodian（js/bodian.js） */
 
+    /* 汽水音乐：歌单只在分享页的 SSR HTML 里，没有能跨域读的接口，
+       音频还要签名 + spade 解密，纯前端拿不到。所以认「页面上的文字」：
+       手机浏览器打开歌单分享链接，长按全选复制，粘进来就是三段式：
+
+           12
+           盡在吾辈 Any Last Words?
+           HOYO-MiX • 原神-闪耀的群星2 The Stellar Moments Vol. 2
+
+       序号行 + 歌名行 + 「歌手 • 专辑」行。认出「歌手 • 专辑」往回取歌名。 */
+    function parseQishuiSongs(text) {
+        const lines = String(text || '').split(/\r?\n/).map(s => s.trim());
+        const out = [];
+        const seen = Object.create(null);
+
+        /* 汽水的分隔一律是「空格 + • + 空格」。整段里这种行够多，就只认带空格的，
+           这样歌名里的「神女劈观·唤情」、歌手里的「希林娜依•高」都不会被切开；
+           只有用户手打「歌名 • 歌手」才退回宽松规则。 */
+        const spaced = lines.filter(l => /\s[•·]\s/.test(l)).length;
+        const strict = spaced >= 2;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line || line.length > 120) continue;
+
+            const m = strict
+                ? line.match(/^(.{1,70}?)\s+[•·]\s+(.+)$/)
+                : line.match(/^(.{1,60}?)\s*[•·]\s*(.{1,90})$/);
+            if (!m) continue;
+            const artist = m[1].trim();
+            if (!artist || /^\d+$/.test(artist) || /^https?:/i.test(artist)) continue;
+
+            /* 往上看：跳过纯序号行，第一个不是序号的当前一行就是歌名 */
+            let j = i - 1;
+            while (j >= 0 && (/^\d{1,4}[.、]?$/.test(lines[j]) || !lines[j])) j--;
+            const title = (j >= 0 ? lines[j] : '').trim();
+            if (!title || title.length > 80) continue;
+            if (/\s[•·]\s/.test(title) || /^https?:/i.test(title)) continue;
+            if (/^(汽水音乐|抖音音乐|分享|收藏|播放全部|歌单|全部播放|更多)$/.test(title)) continue;
+
+            const key = title + '\u0000' + artist;
+            if (seen[key]) continue;
+            seen[key] = 1;
+            out.push({ title: title, sub: artist, url: '' });
+        }
+        return out;
+    }
+
     /* 一行一首：歌名 - 歌手 - 直链 / 歌名|歌手|直链 / 只有直链 */
     function parseTextSongs(text) {
+        /* 先试汽水那段复制文本，命中两条以上就整段按它算（别让序号行混进来） */
+        const qs = parseQishuiSongs(text);
+        if (qs.length >= 2) return qs;
+
         const out = [];
         String(text || '').split(/\r?\n/).forEach(line => {
             const t = line.trim();
@@ -34753,31 +35116,90 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         return out;
     }
 
-    function mergeSongs(list) {
-        const seen = new Set(songs.map(s => (s.title || '') + '\u0000' + (s.sub || '')));
-        let add = 0;
-        list.forEach(s => {
-            const k = (s.title || '') + '\u0000' + (s.sub || '');
-            if (!s.title || seen.has(k)) return;
+    /**
+     * 归一化：全角转半角、去掉空白/书名号/引号/间隔号、转小写。
+     * 「晴天」「晴天 」「《晴天》」「晴天（Live）」→ 前三个同一个键，第四个保留括号。
+     */
+    function normText(v) {
+        return String(v || '')
+            .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+            .replace(/\u3000/g, ' ')
+            .replace(/[《》〈〉「」『』“”‘’"']/g, '')
+            .replace(/[·・•]/g, '')
+            .replace(/\s+/g, '')
+            .toLowerCase();
+    }
+
+    /**
+     * 去重键，只有一条：
+     *   有波点/酷我 id → 按 id（同一首歌改了名、歌手写法不同，还是同一首）
+     *   本地音频      → 按文件名（同一个文件反复导入，不该越导越多）
+     *   其余          → 按「歌名 + 歌手」
+     * 括号里的版本后缀故意保留：P52 查过《玫瑰》有 227 秒和 277 秒两条记录，
+     * 歌名歌手一模一样但是两个版本，合成一首会变成「点了 A 播 B」。
+     */
+    function songKey(s) {
+        if (!s) return '';
+        const rid = String(s.rid || '').replace(/^MUSIC_/, '');
+        if (rid) return 'r:' + rid;
+        const title = normText(s.title);
+        if (!title) return '';
+        if (s.localKey) return 'l:' + title;
+        return 'k:' + title + '|' + normText(s.sub);
+    }
+
+    function dedupeSongs(list) {
+        const seen = new Set();
+        const out = [];
+        (list || []).forEach(s => {
+            const k = songKey(s);
+            if (!k || seen.has(k)) return;
             seen.add(k);
-            const row = { title: s.title, sub: s.sub || '手动导入', url: s.url || '', rid: s.rid || '' };
+            out.push(s);
+        });
+        return out;
+    }
+
+    function mergeSongs(list) {
+        const seen = new Set();
+        songs.forEach(s => { const k = songKey(s); if (k) seen.add(k); });
+
+        let add = 0;
+        let dup = 0;
+        (list || []).forEach(s => {
+            const title = String((s && s.title) || '').trim();
+            if (!title) return;
+            const row = {
+                title: title,
+                sub: s.sub || '手动导入',
+                url: s.url || '',
+                rid: String(s.rid || '').replace(/^MUSIC_/, '')
+            };
             if (s.dur) row.dur = s.dur;
             if (s.cover) row.cover = s.cover;
+
+            const k = songKey(row);
+            if (!k || seen.has(k)) { dup++; return; }
+            seen.add(k);
             songs.push(row);
             add++;
         });
-        return add;
+        return { add: add, dup: dup };
     }
 
     function openBatchImport() {
         const overlay = document.createElement('div');
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);'
-            + 'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+        /* P48：这层也是「fullscreen fixed + 毛玻璃 + vh」，跟回复库那批同一个病。
+           去掉毛玻璃、改成纯色遮罩，垂直居中用 safe center，面板高度不读 vh。 */
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.64);'
+            + 'display:flex;align-items:center;align-items:safe center;justify-content:center;'
+            + 'padding:16px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;';
         overlay.innerHTML = `
-            <div style="background:var(--secondary-bg);border-radius:18px;padding:18px;width:100%;max-width:390px;max-height:86vh;overflow:auto;border:1px solid var(--border-color);box-shadow:0 14px 44px rgba(0,0,0,0.32);">
+            <div style="background:var(--secondary-bg);border-radius:18px;padding:18px;width:100%;max-width:390px;max-height:100%;overflow:auto;border:1px solid var(--border-color);box-shadow:0 14px 44px rgba(0,0,0,0.32);">
                 <div style="font-weight:700;font-size:15px;color:var(--text-primary);">批量导入歌单</div>
                 <div style="font-size:11px;line-height:1.7;color:var(--text-secondary);opacity:.75;margin:5px 0 14px;">
-                    粘波点音乐的歌单链接就行（App 里「分享 → 复制链接」），也可以一行一首手填。
+                    波点音乐：App 里「分享 → 复制链接」，粘下面的链接框，点「解析」。<br>
+                    汽水音乐：同样复制歌单链接，在手机浏览器里打开，长按全选复制整页文字，粘进下面的歌曲框就行（它没有开放的歌单接口，只能这样搬）。
                 </div>
 
                 <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:6px;">歌单链接</div>
@@ -34797,12 +35219,13 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
                 <div id="_bi_status" style="font-size:10.5px;line-height:1.6;min-height:15px;margin:7px 2px 0;color:var(--accent-color);opacity:.9;"></div>
 
-                <div style="font-size:11.5px;color:var(--text-secondary);margin:12px 0 6px;">歌曲列表 <span style="opacity:.6;">（歌名 - 歌手，也可以补上直链）</span></div>
+                <div style="font-size:11.5px;color:var(--text-secondary);margin:12px 0 6px;">歌曲列表 <span style="opacity:.6;">（歌名 - 歌手，也可以补上直链；汽水整页复制直接粘）</span></div>
                 <textarea id="_bi_text" placeholder="晴天 - 周杰伦&#10;夜曲 - 周杰伦&#10;稻香 - 周杰伦 - https://example.com/daoxiang.mp3"
                     style="width:100%;height:104px;box-sizing:border-box;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font-family:inherit;font-size:12px;line-height:1.6;padding:9px 10px;outline:none;resize:vertical;"></textarea>
 
                 <div style="font-size:10px;line-height:1.7;color:var(--text-secondary);opacity:.6;margin-top:8px;">
-                    没登录波点账号时，平台只放 29 秒试听：导入后点歌能听到开头一段。要听整首，点歌名右边的编辑补一条音频直链，或用「导入本地音频」放手机里的文件。
+                    没登录波点账号时，平台只放 29 秒试听：导入后点歌能听到开头一段。要听整首，点歌名右边的编辑补一条音频直链，或用「导入本地音频」放手机里的文件。<br>
+                    汽水搬过来的只有歌名和歌手（它的音频是加密的，网页端拿不到），导入后点歌会提示补地址。
                 </div>
 
                 <div style="display:flex;gap:9px;margin-top:14px;">
@@ -34830,6 +35253,12 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         parseBtn.onclick = async () => {
             const raw = urlInput.value.trim();
             if (!raw) { status.textContent = '先粘一条歌单链接'; return; }
+
+            /* 汽水 / 抖音：没有能跨域读的接口，链接点了也读不出歌，直接说清楚怎么搬 */
+            if (/qishui\.(douyin|com)|music\.douyin\.com/i.test(raw)) {
+                status.textContent = '汽水的歌单读不了接口：复制这条链接到手机浏览器打开，全选复制页面文字，粘到下面的歌曲框。';
+                return;
+            }
 
             const link = MochiBodian.parseLink(raw);
             if (!link || link.kind !== 'playlist') {
@@ -34886,12 +35315,17 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                 : fromText;
             if (!list.length) { status.textContent = '还没有可导入的歌曲'; return; }
 
-            const add = mergeSongs(list);
-            const wasEmpty = songs.length === add;
+            const res = mergeSongs(list);
+            const wasEmpty = songs.length === res.add;
             savePlaylist();
             if (wasEmpty && songs.length > 0) { currentIndex = 0; loadSong(0); }
             close();
-            showNotification(add ? ('已导入 ' + add + ' 首歌曲') : '这些歌曲已经在歌单里了', add ? 'success' : 'info');
+            if (res.add) {
+                showNotification('已导入 ' + res.add + ' 首歌曲'
+                    + (res.dup ? ('，跳过 ' + res.dup + ' 首重复') : ''), 'success', 2600);
+            } else {
+                showNotification(res.dup ? ('这 ' + res.dup + ' 首都已经在歌单里了') : '这些歌曲已经在歌单里了', 'info', 2400);
+            }
         };
 
         setTimeout(() => { try { urlInput.focus(); } catch (e) { } }, 120);
@@ -34906,6 +35340,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     <div class="pl-header-title">˙°ʚᕱ⑅ᕱɞ°˙</div>
     <div class="pl-header-actions">
         <button class="pl-icon-btn" id="pl-manage-btn" title="歌单管理"><i class="fas fa-folder-open"></i></button>
+        <button class="pl-icon-btn ${selectMode ? 'active' : ''}" id="pl-select-btn" title="${selectMode ? '退出批量删除' : '批量删除'}"><i class="fas fa-check-square"></i></button>
         <button class="pl-icon-btn ${isSearchVisible ? 'active' : ''}" id="pl-search-toggle" title="搜索"><i class="fas fa-search"></i></button>
         <button class="pl-icon-btn" id="pl-add-btn" title="添加歌曲"><i class="fas fa-plus"></i></button>
     </div>
@@ -34930,6 +35365,36 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         searchWrapper.appendChild(searchInput);
         playlist.appendChild(searchWrapper);
 
+        if (selectMode) {
+            const bar = document.createElement('div');
+            bar.className = 'pl-select-bar';
+            bar.innerHTML = `
+                <span class="pl-sel-count">已选 <b id="pl-sel-num">0</b> 首</span>
+                <button id="pl-sel-all" type="button">全选</button>
+                <button id="pl-sel-del" class="danger" type="button" disabled>删除</button>
+                <button id="pl-sel-exit" type="button">取消</button>
+            `;
+            playlist.appendChild(bar);
+            bar.querySelector('#pl-sel-all').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = visibleIndexes();
+                const allPicked = idx.length > 0 && idx.every(i => pickedSongs.has(songs[i]));
+                if (allPicked) idx.forEach(i => pickedSongs.delete(songs[i]));
+                else idx.forEach(i => pickedSongs.add(songs[i]));
+                renderListContent(contentDiv);
+            });
+            bar.querySelector('#pl-sel-del').addEventListener('click', (e) => {
+                e.stopPropagation();
+                deletePicked();
+            });
+            bar.querySelector('#pl-sel-exit').addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectMode = false;
+                pickedSongs.clear();
+                renderPlaylist();
+            });
+        }
+
         const contentDiv = document.createElement('div');
         contentDiv.className = 'playlist-content';
         playlist.appendChild(contentDiv);
@@ -34941,11 +35406,17 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
             openAddModal();
             newSongTitle.focus();
         });
+        header.querySelector('#pl-select-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectMode = !selectMode;
+            if (!selectMode) pickedSongs.clear();
+            renderPlaylist();
+        });
         header.querySelector('#pl-manage-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             
             const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.5);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
             overlay.innerHTML = `
                 <div style="background:var(--secondary-bg);border-radius:16px;padding:20px;width:280px;box-shadow:0 10px 40px rgba(0,0,0,0.3);border:1px solid var(--border-color);display:flex;flex-direction:column;gap:12px;">
                     <div style="text-align:center;font-weight:600;margin-bottom:5px;">歌单管理</div>
@@ -34968,6 +35439,16 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                     <button id="_pl_opt_export" style="padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--primary-bg);color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;transition:0.2s;">
                         <div style="width:32px;height:32px;background:rgba(var(--accent-color-rgb),0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent-color);"><i class="fas fa-file-export"></i></div>
                         导出当前歌单
+                    </button>
+
+                    <button id="_pl_opt_select" style="padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--primary-bg);color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;transition:0.2s;text-align:left;">
+                        <div style="width:32px;height:32px;background:rgba(var(--accent-color-rgb),0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent-color);"><i class="fas fa-check-square"></i></div>
+                        批量删除歌曲
+                    </button>
+
+                    <button id="_pl_opt_dedup" style="padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--primary-bg);color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;transition:0.2s;text-align:left;">
+                        <div style="width:32px;height:32px;background:rgba(var(--accent-color-rgb),0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent-color);"><i class="fas fa-clone"></i></div>
+                        清理重复歌曲
                     </button>
                     
                     <button id="_pl_opt_cancel" style="padding:10px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:13px;margin-top:5px;">取消</button>
@@ -35014,6 +35495,21 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                 const input = header.querySelector('#pl-import-input');
                 if (input) input.click();
             };
+
+            const plOptSelectBtn = document.getElementById('_pl_opt_select');
+            if (plOptSelectBtn) plOptSelectBtn.onclick = () => {
+                closeOpt();
+                if (!songs.length) { showNotification('歌单还是空的', 'info', 1800); return; }
+                selectMode = true;
+                pickedSongs.clear();
+                renderPlaylist();
+            };
+
+            const plOptDedupBtn = document.getElementById('_pl_opt_dedup');
+            if (plOptDedupBtn) plOptDedupBtn.onclick = () => {
+                closeOpt();
+                cleanDuplicates();
+            };
         });
         header.querySelector('#pl-audio-input').addEventListener('change', (e) => {
             const files = e.target.files;
@@ -35032,16 +35528,19 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                     if (!Array.isArray(raw)) throw new Error('格式错误');
 
                     /* 老备份可能缺字段、带 tmpUrl，统一过一遍白名单；脏条目直接丢掉 */
-                    const importedSongs = raw.map(plainSong).filter(Boolean);
+                    const importedSongs = dedupeSongs(raw.map(plainSong).filter(Boolean));
                     if (!importedSongs.length) throw new Error('没有可用的歌曲');
                     const dropped = raw.length - importedSongs.length;
 
-                    if (confirm(`检测到 ${importedSongs.length} 首歌曲${dropped ? `（跳过 ${dropped} 条无法识别的）` : ''}。\n点击【确定】覆盖当前歌单\n点击【取消】追加到当前歌单末尾`)) {
+                    if (confirm(`检测到 ${importedSongs.length} 首歌曲${dropped ? `（跳过 ${dropped} 条无法识别或重复的）` : ''}。\n点击【确定】覆盖当前歌单\n点击【取消】追加到当前歌单末尾`)) {
                         songs = importedSongs;
+                        pickedSongs.clear();
                         showNotification('歌单已覆盖', 'success');
                     } else {
-                        songs = [...songs, ...importedSongs];
-                        showNotification(`已追加 ${importedSongs.length} 首歌曲`, 'success');
+                        const res = mergeSongs(importedSongs);
+                        showNotification(res.add
+                            ? (`已追加 ${res.add} 首歌曲` + (res.dup ? `，跳过 ${res.dup} 首重复` : ''))
+                            : '这些歌曲已经在歌单里了', res.add ? 'success' : 'info', 2600);
                     }
                     
                     savePlaylist();
@@ -35081,10 +35580,13 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
         filteredSongs.forEach((song) => {
             const realIndex = song.originalIndex;
+            /* 勾选认的是 songs 里那个对象，不是这里的浅拷贝 */
+            const songRef = songs[realIndex];
 
             const div = document.createElement('div');
-            div.className = 'playlist-item';
+            div.className = 'playlist-item' + (selectMode ? ' selecting' : '');
             if (realIndex === currentIndex) div.classList.add('playing');
+            if (selectMode && pickedSongs.has(songRef)) div.classList.add('selected');
 
             const highlightText = (text, term) => {
                 if (!term) return text;
@@ -35098,6 +35600,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
             const needUrl = !song.url && !song.localKey;
 
             div.innerHTML = `
+                ${selectMode ? '<div class="pl-check"><i class="fas fa-check"></i></div>' : ''}
                 <div class="song-info">
                     <div class="song-title-row">${displayTitle}</div>
                     <div class="song-sub-row">${displaySub}</div>
@@ -35131,6 +35634,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
                 if (confirm(`确定移除《${song.title}》吗？`)) {
                     const gone = songs[realIndex];
                     songs.splice(realIndex, 1);
+                    if (gone) pickedSongs.delete(gone);
                     if (gone && gone.localKey) {
                         localforage.removeItem(gone.localKey).catch(() => { });
                         if (songs.length === 0) releaseObjUrl();
@@ -35155,6 +35659,13 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
             div.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (selectMode) {
+                    if (pickedSongs.has(songRef)) pickedSongs.delete(songRef);
+                    else pickedSongs.add(songRef);
+                    div.classList.toggle('selected', pickedSongs.has(songRef));
+                    updateSelectBar();
+                    return;
+                }
                 currentIndex = realIndex;
                 loadSong(currentIndex);
                 if (!isPlaying) togglePlay();
@@ -35163,6 +35674,102 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
             container.appendChild(div);
         });
+
+        if (selectMode) updateSelectBar();
+    }
+
+    /* 当前搜索词下能看见的歌（全选只影响看得见的这些） */
+    function visibleIndexes() {
+        const term = (searchTerm || '').toLowerCase();
+        const out = [];
+        songs.forEach((s, i) => {
+            if (((s.title || '') + ' ' + (s.sub || '')).toLowerCase().includes(term)) out.push(i);
+        });
+        return out;
+    }
+
+    function updateSelectBar() {
+        const num = document.getElementById('pl-sel-num');
+        if (num) num.textContent = String(pickedSongs.size);
+        const del = document.getElementById('pl-sel-del');
+        if (del) del.disabled = pickedSongs.size === 0;
+        const all = document.getElementById('pl-sel-all');
+        if (all) {
+            const idx = visibleIndexes();
+            const allPicked = idx.length > 0 && idx.every(i => pickedSongs.has(songs[i]));
+            all.textContent = allPicked ? '取消全选' : '全选';
+        }
+    }
+
+    function deletePicked() {
+        const n = pickedSongs.size;
+        if (!n) return;
+        if (!confirm(`删除选中的 ${n} 首歌曲？`)) return;
+
+        const cur = songs[currentIndex] || null;
+        const curRemoved = !!cur && pickedSongs.has(cur);
+
+        pickedSongs.forEach(s => {
+            if (s && s.localKey) localforage.removeItem(s.localKey).catch(() => { });
+        });
+        songs = songs.filter(s => !pickedSongs.has(s));
+
+        pickedSongs.clear();
+        selectMode = false;
+
+        if (!songs.length) {
+            currentIndex = 0;
+            audio.pause();
+            paintPlayIcon(false);
+            releaseObjUrl();
+            loadSong(0);
+        } else if (curRemoved) {
+            /* 正在放的那首被删了：顺位接上下一首，别停在那里 */
+            currentIndex = Math.min(currentIndex, songs.length - 1);
+            loadSong(currentIndex);
+            if (isPlaying) safePlay();
+        } else {
+            const idx = songs.indexOf(cur);
+            currentIndex = idx < 0 ? 0 : idx;
+        }
+
+        savePlaylist();
+        showNotification(`已删除 ${n} 首`, 'success', 2200);
+    }
+
+    /* 清理已有的重复：同一首只留最先出现的那条 */
+    function cleanDuplicates() {
+        if (!songs.length) { showNotification('歌单还是空的', 'info', 1800); return; }
+        const seen = new Set();
+        const keep = [];
+        const gone = [];
+        songs.forEach(s => {
+            const k = songKey(s);
+            if (k && seen.has(k)) { gone.push(s); return; }
+            if (k) seen.add(k);
+            keep.push(s);
+        });
+        if (!gone.length) { showNotification('没有发现重复的歌曲', 'info', 2200); return; }
+        if (!confirm(`发现 ${gone.length} 首重复，删掉它们（每首保留最先出现的那一条）？`)) return;
+
+        const cur = songs[currentIndex] || null;
+        gone.forEach(s => {
+            if (s && s.localKey) localforage.removeItem(s.localKey).catch(() => { });
+        });
+        songs = keep;
+        pickedSongs.clear();
+
+        const idx = songs.indexOf(cur);
+        if (idx >= 0) {
+            currentIndex = idx;
+        } else {
+            currentIndex = Math.min(currentIndex, songs.length - 1);
+            loadSong(currentIndex);
+            if (isPlaying) safePlay();
+        }
+
+        savePlaylist();
+        showNotification(`已清理 ${gone.length} 首重复`, 'success', 2400);
     }
 
     function updatePlaylistHighlight() {
@@ -35246,6 +35853,12 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
             songs[editModeIndex] = songData;
             showNotification('歌曲信息已修改', 'success');
         } else {
+            /* 同一首歌别加第二遍：改名的（rid 相同）也算同一首 */
+            const k = songKey(songData);
+            if (k && songs.some(s => songKey(s) === k)) {
+                showNotification(`《${title}》已经在歌单里了，没有重复添加`, 'info', 2800);
+                return;
+            }
             songs.unshift(songData);
             showNotification('歌曲已添加', 'success');
             if (songs.length === 1) loadSong(0);
@@ -35412,11 +36025,10 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
+            background-color: rgba(0, 0, 0, 0.74);
             z-index: 9999;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(8px);
             opacity: 0;
             transition: opacity 0.3s ease;
             `;
@@ -44590,9 +45202,9 @@ window.exitCollapseMode = function() {
     ];
 
     /* 观影设置默认值（P26 起可在邀请页里调） */
-    var DEF_SET = { allowTaCtrl: true, ctrlProb: 12, danmaku: true, dmProb: 10, cardReply: true };
+    var DEF_SET = { allowTaCtrl: true, ctrlProb: 12, danmaku: true, dmProb: 30, cardReply: true };
     var CTRL_EVERY = 20;     // 每 20 秒给 TA 一次「伸手」的机会
-    var DM_EVERY = 15;       // 每 15 秒掷一次弹幕骰子
+    var DM_EVERY = 7;        // 每 7 秒掷一次弹幕骰子（原来 15 秒 × 10%，平均两分半才一条，等于没有）
 
     /* 嵌外部网页时的沙箱：能跑脚本、能用自己的 cookie，但「自动」跳顶层
        （bilibili:// 这类）会被拦下来；你手点链接照样能跳。 */
@@ -44699,7 +45311,7 @@ window.exitCollapseMode = function() {
             allowTaCtrl: s.allowTaCtrl !== false,
             ctrlProb: clampNum(s.ctrlProb, 5, 25, DEF_SET.ctrlProb),
             danmaku: s.danmaku !== false,
-            dmProb: clampNum(s.dmProb, 5, 20, DEF_SET.dmProb),
+            dmProb: clampNum(s.dmProb, 5, 60, DEF_SET.dmProb),
             cardReply: s.cardReply !== false
         };
     }
@@ -44958,12 +45570,49 @@ window.exitCollapseMode = function() {
         if (btn) btn.textContent = _fs ? '还原' : '全屏';
         // 全屏时别让外层页面跟着手指晃
         document.documentElement.classList.toggle('mx-mv-fs-open', _fs);
+        syncRot();
+        syncDmLayer();
+    }
+
+    /* P45：全屏要横过来。
+       浏览器不给 lock（WebView 里十有八九 reject，何况 lock 还要求真的 fullscreen），
+       所以主路径是把播放区整个转 90°：宽高对调、绕左上角转、再平移回来铺满。
+       万一系统真的转了（innerWidth 变宽），就撤掉旋转，免得转两遍。 */
+    var _fsRot = false;
+
+    function syncRot() {
+        var need = !!_fs && window.innerHeight > window.innerWidth;
+        _fsRot = need;
+        var scr = document.getElementById('mx-mv-screen');
+        if (scr) scr.classList.toggle('rot', need);
+        document.documentElement.classList.toggle('mx-mv-fs-rot', need);
+    }
+
+    /* 有些壳（Android WebView 27+）允许直接锁方向，那就用真的；
+       不允许也无所谓，syncRot 已经把画面转过去了。 */
+    function tryLockLandscape() {
+        try {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                var p = screen.orientation.lock('landscape');
+                if (p && p.catch) p.catch(function () { });
+            }
+        } catch (e) { }
+    }
+
+    function unlockOrient() {
+        try {
+            if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+                screen.orientation.unlock();
+            }
+        } catch (e) { }
     }
 
     function enterFs() {
         if (_fs || !document.getElementById('mx-mv-screen')) return;
         _fs = true;
         applyFs();
+        tryLockLandscape();
+        if (_fsRot) toast('把手机横过来看', 2200);
         // 压一条 history：Android 的返回键先退全屏，而不是直接退出整页
         try { history.pushState({ mxMovieFs: 1 }, ''); _fsPushed = true; }
         catch (e) { _fsPushed = false; }
@@ -44974,6 +45623,7 @@ window.exitCollapseMode = function() {
         if (!_fs) return;
         _fs = false;
         applyFs();
+        unlockOrient();
         if (consumed) { _fsPushed = false; return; }
         if (_fsPushed) {
             _fsPushed = false;
@@ -45128,6 +45778,15 @@ window.exitCollapseMode = function() {
             /* 全屏：只改定位，不动 DOM，所以 iframe 不会重载、视频不会回片头 */
             + '.mx-mv-screen.fs{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;max-height:none;'
             + 'min-height:0;aspect-ratio:auto;border-radius:0;z-index:10070;background:#000;}'
+            /* P45 横屏：手机竖着拿的时候，把播放区整个转 90°。
+               宽高对调（视口高 × 视口宽），绕左上角顺时针转，再右移一个「视口高」正好铺满。 */
+            + '.mx-mv-screen.fs.rot{inset:auto;top:0;left:0;right:auto;bottom:auto;'
+            + 'width:100vh;height:100vw;width:100dvh;height:100dvw;max-height:none;min-height:0;'
+            + 'transform-origin:0 0;'
+            + 'transform:translateX(100vw) rotate(90deg);'
+            + 'transform:translateX(100dvw) rotate(90deg);}'
+            /* 退出按钮跟着转了 90°，反向转回来才是正的；内容左上角 = 视觉右上角 */
+            + '.mx-mv-screen.fs.rot .mx-mv-fsx{top:10px;left:10px;right:auto;transform:rotate(-90deg);}'
             + '.mx-mv-fsx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:4;'
             + 'width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;'
             + 'display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;'
@@ -45211,9 +45870,11 @@ window.exitCollapseMode = function() {
             + 'background:transparent;cursor:pointer;}'
             + '.mx-mv-pick{outline:2px solid var(--accent-color);outline-offset:-2px;}'
             + '.mx-mv-dm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;}'
+            + '.mx-mv-dm-fs .mx-mv-danmu{font-size:15px;}'
             + '.mx-mv-danmu{position:absolute;left:100%;white-space:nowrap;font-size:12px;color:#fff;'
-            + 'text-shadow:0 1px 4px rgba(0,0,0,.55);animation:mxMvDm 7.5s linear forwards;}'
-            + '@keyframes mxMvDm{to{transform:translateX(calc(-100vw - 120%));}}'
+            + 'text-shadow:0 1px 4px rgba(0,0,0,.65),0 0 2px rgba(0,0,0,.5);'
+            + 'animation:mxMvDm 7.5s linear forwards;will-change:transform;}'
+            + '@keyframes mxMvDm{to{transform:translateX(var(--dmDist,-100vw));}}'
             + '.mx-mv-pausetag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;'
             + 'font-size:10.5px;color:#fff;background:rgba(0,0,0,.45);'
             + '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:3px 10px;border-radius:999px;}'
@@ -45281,7 +45942,7 @@ window.exitCollapseMode = function() {
             + '<span>TA 会随机发一条弹幕式评论</span></div>' + sw('danmaku', g.danmaku) + '</div>'
             + '<div class="mx-mv-srow' + (g.danmaku ? '' : ' off') + '" data-row="dm">'
             + '<span class="lb">弹幕概率</span>'
-            + '<input type="range" class="mx-mv-range" id="mx-mv-dmprob" min="5" max="20" step="1" value="' + g.dmProb + '">'
+            + '<input type="range" class="mx-mv-range" id="mx-mv-dmprob" min="5" max="60" step="5" value="' + g.dmProb + '">'
             + '<span class="vl" id="mx-mv-dmprob-v">' + g.dmProb + '%</span></div>'
             + '<div class="mx-mv-setrow"><div class="tx"><b>字卡回复</b>'
             + '<span>你在影厅说话时，TA 用字卡库的短句接你</span></div>' + sw('cardReply', g.cardReply) + '</div>'
@@ -45441,6 +46102,8 @@ window.exitCollapseMode = function() {
 
         pane.innerHTML = _state.cur ? viewRoom() : viewBrowse();
         bind(pane);
+        // 新 DOM 是干净的：全屏 class、退出按钮、弹幕层的位置都要重新落一遍
+        applyFs();
         if (_state.cur) startTimers();
         else scrollFlow();
     }
@@ -45647,7 +46310,7 @@ window.exitCollapseMode = function() {
                 var l1 = document.getElementById('mx-mv-ctrlprob-v');
                 if (l1) l1.textContent = g.ctrlProb + '%';
             } else if (t.id === 'mx-mv-dmprob') {
-                g.dmProb = clampNum(t.value, 5, 20, DEF_SET.dmProb);
+                g.dmProb = clampNum(t.value, 5, 60, DEF_SET.dmProb);
                 var l2 = document.getElementById('mx-mv-dmprob-v');
                 if (l2) l2.textContent = g.dmProb + '%';
             }
@@ -45686,16 +46349,37 @@ window.exitCollapseMode = function() {
     }
 
     /* 屏幕上飘一条弹幕 */
+    var _dmTrack = 0;
     function spawnDanmaku(text) {
         var layer = document.getElementById('mx-mv-dm');
         if (!layer || !text) return;
         var el = document.createElement('div');
         el.className = 'mx-mv-danmu';
         el.textContent = text;
-        el.style.top = (8 + rnd(56)) + '%';
-        el.style.animationDelay = (rnd(8) / 10) + 's';
+        /* 轨道轮流分配（而不是纯随机）：纯随机会让两条叠在同一行上，
+           轮转 + 一点抖动，六条以内基本不打架。 */
+        el.style.top = (8 + (_dmTrack++ % 6) * 11 + rnd(3)) + '%';
         layer.appendChild(el);
-        setTimeout(function () { try { el.remove(); } catch (e) { } }, 9500);
+
+        /* 距离按「这一层实际有多宽」算。
+           以前写死 translateX(-100vw - 120%)：全屏旋转后画面宽 844，
+           视口却只有 390，弹幕飘到屏幕中间就停住 —— 看起来像卡住不动。 */
+        var dist = layer.clientWidth + el.offsetWidth + 24;
+        /* 时长跟着距离走，但两头都夹住：
+           短屏别一闪而过（最少 6.5 秒），长屏别慢到像静止（最多 11 秒）。 */
+        var dur = Math.min(11, Math.max(6.5, dist / 85));
+        el.style.setProperty('--dmDist', '-' + dist + 'px');
+        el.style.animationDuration = dur.toFixed(2) + 's';
+        setTimeout(function () { try { el.remove(); } catch (e) { } }, dur * 1000 + 1200);
+    }
+
+    /* 全屏时只把字号调大，层不搬。
+       画面是被整体转 90° 的，弹幕必须跟着一起转 —— 用户横拿手机时它才是正的、
+       才是从右往左。把层提到 body 上看着「方向对」，实际是相对画面立起来了。 */
+    function syncDmLayer() {
+        var layer = document.getElementById('mx-mv-dm');
+        if (!layer) return;
+        layer.classList.toggle('mx-mv-dm-fs', !!_fs);
     }
 
     function invite(film, link, openMsg) {
@@ -45766,7 +46450,7 @@ window.exitCollapseMode = function() {
 
     window.MochiMovieUI = { render: function (pane, opts) { render(pane, opts); } };
     window.MochiMovie = {
-        version: '1.2.0-p44',
+        version: '1.6.0-p54',
         films: function () { return FILMS.slice(); },
         current: function () { return _state.cur; },
         history: function () { return _state.history.slice(); },
@@ -45815,6 +46499,12 @@ window.exitCollapseMode = function() {
             leaveFs();
         }
     }, true);
+
+    /* P45：转屏 / 键盘收起都会改视口。全屏时重新算一次要不要转。 */
+    window.addEventListener('resize', function () { if (_fs) syncRot(); });
+    window.addEventListener('orientationchange', function () {
+        setTimeout(function () { if (_fs) syncRot(); }, 120);
+    });
 
     if (window.MochiExt) {
         window.MochiExt.register('onSessionReady', onSessionReady, { id: 'movie', priority: 62 });
